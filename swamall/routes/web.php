@@ -8,11 +8,23 @@ use App\Http\Controllers\StockMovementController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\TransactionHistoryController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\StoreSettingController;
+
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\GuestOrderController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('home');
-});
+// HALAMAN PEMBELI
+Route::get('/', [HomeController::class, 'index'])->name('home');
+
+// CHECKOUT PEMBELI
+Route::post('/checkout', [GuestOrderController::class, 'store'])
+    ->name('checkout.store');
+
+// BUKTI / DETAIL PESANAN
+Route::get('/pesanan/{order_code}', [GuestOrderController::class, 'show'])
+    ->name('home.order');
 
 Route::get('/admin', function () {
     return view('admin.admin');
@@ -43,12 +55,14 @@ Route::get('/pengaturan', function () {
 })->name('pengaturan');
 
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+// Route::get('/dashboard', function () {
+//     return view('dashboard');
+// })->middleware(['auth', 'verified'])->name('dashboard');
 
 
-
+// Dashboard
+Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->name('dashboard');
 
 
 
@@ -132,6 +146,31 @@ Route::get('/riwayat-transaksi', [TransactionHistoryController::class, 'index'])
 
 Route::get('/riwayat-transaksi/{id}/detail', [TransactionHistoryController::class, 'detail'])
     ->name('riwayat-transaksi.detail');
+
+  // Pengaturan
+// HALAMAN PENGATURAN
+Route::get('/pengaturan', [StoreSettingController::class, 'index'])
+    ->name('pengaturan');
+
+// INFORMASI TOKO
+Route::post('/pengaturan/informasi-toko', [StoreSettingController::class, 'updateStore'])
+    ->name('pengaturan.store');
+
+// OPERASIONAL
+Route::post('/pengaturan/operasional', [StoreSettingController::class, 'updateOperational'])
+    ->name('pengaturan.operasional');
+
+// PENGATURAN PESANAN
+Route::post('/pengaturan/pesanan', [StoreSettingController::class, 'updateOrder'])
+    ->name('pengaturan.pesanan');
+
+// AKUN ADMIN
+Route::post('/pengaturan/akun-admin', [StoreSettingController::class, 'updateAccount'])
+    ->name('pengaturan.akun');
+
+// PREFERENSI
+Route::post('/pengaturan/preferensi', [StoreSettingController::class, 'updatePreference'])
+    ->name('pengaturan.preferensi');
 
 
 Route::middleware('auth')->group(function () {

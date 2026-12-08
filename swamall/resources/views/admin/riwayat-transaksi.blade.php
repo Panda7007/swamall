@@ -391,7 +391,7 @@
 
 
     <footer class="text-center text-muted small mt-4">
-        © 2026 QuickOrder. All Rights Reserved.
+        © 2026 SwaMall. All Rights Reserved.
     </footer>
 
 </main>

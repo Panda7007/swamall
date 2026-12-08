@@ -1,304 +1,221 @@
+@extends('admin.master')
 
-   @extends('admin.master')
-   @section('main-panel')
-<!-- MAIN CONTENT -->
+@section('title', 'Pengaturan')
+
+@section('page-title', 'Pengaturan')
+
+@section('main-panel')
+
+@php
+    $dayNames = [
+        0 => 'Minggu',
+        1 => 'Senin',
+        2 => 'Selasa',
+        3 => 'Rabu',
+        4 => 'Kamis',
+        5 => 'Jumat',
+        6 => 'Sabtu'
+    ];
+
+    $hoursMap = collect($operatingHours ?? [])->keyBy('day_of_week');
+@endphp
+
+<style>
+    .setting-wrapper {
+        padding-bottom: 30px;
+    }
+
+    .setting-header {
+        background: linear-gradient(120deg, #dc3545, #fd7e14);
+        border-radius: 15px;
+        padding: 25px;
+        color: white;
+        margin-bottom: 25px;
+    }
+
+    .setting-header h4 {
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .setting-header p {
+        margin-bottom: 0;
+        opacity: .9;
+    }
+
+    .setting-card {
+        background: #fff;
+        border-radius: 12px;
+        border: 1px solid #eee;
+        padding: 22px;
+        margin-bottom: 20px;
+    }
+
+    .setting-card-title {
+        font-weight: 700;
+        font-size: 16px;
+        margin-bottom: 5px;
+    }
+
+    .setting-card-description {
+        font-size: 13px;
+        color: #888;
+        margin-bottom: 20px;
+    }
+
+    .setting-tabs {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+    }
+
+    .setting-tabs .nav-link {
+        white-space: nowrap;
+        color: #555;
+        border-radius: 8px;
+        border: 1px solid #eee;
+        background: #fff;
+        padding: 11px 16px;
+        font-size: 13px;
+    }
+
+    .setting-tabs .nav-link.active {
+        color: #fff;
+        background: #dc3545;
+        border-color: #dc3545;
+    }
+
+    .setting-tabs .nav-link i {
+        margin-right: 5px;
+    }
+
+    .setting-section {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .setting-section-icon {
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        background: #fff0f0;
+        color: #dc3545;
+        font-size: 20px;
+    }
+
+    .setting-section h5 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .setting-section small {
+        color: #888;
+    }
+
+    .setting-label {
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 7px;
+    }
+
+    .setting-table th {
+        font-size: 12px;
+        color: #777;
+        font-weight: 600;
+        background: #f8f9fa;
+        white-space: nowrap;
+    }
+
+    .setting-table td {
+        font-size: 13px;
+        vertical-align: middle;
+    }
+
+    .setting-icon {
+        width: 38px;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f8f9fa;
+        border-radius: 9px;
+        color: #dc3545;
+        font-size: 18px;
+    }
+
+    .setting-empty {
+        padding: 35px 10px;
+        text-align: center;
+        color: #999;
+    }
+
+    .setting-empty i {
+        font-size: 35px;
+        display: block;
+        margin-bottom: 10px;
+    }
+
+    .setting-save {
+        min-width: 145px;
+    }
+
+    .payment-status {
+        font-size: 11px;
+        padding: 5px 9px;
+        border-radius: 20px;
+    }
+
+    @media(max-width: 767px) {
+        .setting-header {
+            padding: 20px;
+        }
+
+        .setting-card {
+            padding: 16px;
+        }
+
+        .setting-tabs .nav-link {
+            padding: 10px 12px;
+        }
+
+        .setting-save {
+            width: 100%;
+        }
+    }
+</style>
+
 <main class="main-content">
+<div class="setting-wrapper">
 
-   
-<div class="container-fluid py-3">
+    {{-- HEADER --}}
+    <div class="setting-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h4><i class="bi bi-gear-fill me-2"></i>Pengaturan Aplikasi</h4>
+                <p>Kelola informasi toko, operasional, pembayaran, dan konfigurasi Quick Order.</p>
+            </div>
 
-    <!-- HEADER -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <div>
-            <h4 class="fw-bold mb-1">Pengaturan</h4>
-            <p class="text-muted mb-0">Kelola informasi dan konfigurasi aplikasi toko Anda.</p>
-        </div>
-        <button class="btn btn-danger" onclick="alert('Pengaturan berhasil disimpan (demo).')">
-            <i class="bi bi-save me-2"></i>Simpan Perubahan
-        </button>
-    </div>
-
-    <div class="row g-4">
-
-        <!-- SETTINGS NAVIGATION -->
-        <div class="col-12 col-lg-3">
-            <div class="card border-0 shadow-sm">
-                <div class="card-body p-2">
-                    <div class="nav flex-column nav-pills gap-1" id="settingTabs" role="tablist">
-
-                        <button class="nav-link active text-start" data-bs-toggle="pill"
-                            data-bs-target="#toko" type="button">
-                            <i class="bi bi-shop me-2"></i>Informasi Toko
-                        </button>
-
-                        <button class="nav-link text-start" data-bs-toggle="pill"
-                            data-bs-target="#operasional" type="button">
-                            <i class="bi bi-clock me-2"></i>Operasional
-                        </button>
-
-                        <button class="nav-link text-start" data-bs-toggle="pill"
-                            data-bs-target="#pembayaran" type="button">
-                            <i class="bi bi-credit-card me-2"></i>Pembayaran
-                        </button>
-
-                        <button class="nav-link text-start" data-bs-toggle="pill"
-                            data-bs-target="#pesanan" type="button">
-                            <i class="bi bi-bag-check me-2"></i>Pengaturan Pesanan
-                        </button>
-
-                        <button class="nav-link text-start" data-bs-toggle="pill"
-                            data-bs-target="#akun" type="button">
-                            <i class="bi bi-person-gear me-2"></i>Akun Admin
-                        </button>
-
-                        <button class="nav-link text-start" data-bs-toggle="pill"
-                            data-bs-target="#aplikasi" type="button">
-                            <i class="bi bi-sliders me-2"></i>Preferensi Aplikasi
-                        </button>
-
-                    </div>
-                </div>
+            <div>
+                <span class="badge bg-light text-danger px-3 py-2">
+                    <i class="bi bi-shield-check me-1"></i> Admin Panel
+                </span>
             </div>
         </div>
-
-        <!-- SETTINGS CONTENT -->
-        <div class="col-12 col-lg-9">
-            <div class="tab-content">
-
-                <!-- INFORMASI TOKO -->
-                <div class="tab-pane fade show active" id="toko">
-                    <div class="card border-0 shadow-sm">
-                        <div class="card-header bg-white py-3">
-                            <h6 class="fw-bold mb-1">Informasi Toko</h6>
-                            <small class="text-muted">Informasi yang ditampilkan kepada pelanggan.</small>
-                        </div>
-
-                        <div class="card-body">
-                            <div class="row g-3">
-
-                                <div class="col-12 text-center mb-3">
-                                    <div class="rounded-3 bg-light d-inline-flex align-items-center justify-content-center"
-                                        style="width:100px;height:100px;">
-                                        <i class="bi bi-shop text-danger" style="font-size:3rem;"></i>
-                                    </div>
-                                    <div class="mt-2">
-                                        <button class="btn btn-sm btn-outline-danger">
-                                            <i class="bi bi-upload me-1"></i>Upload Logo
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-6">
-                                    <label class="form-label fw-semibold">Nama Toko</label>
-                                    <input type="text" class="form-control" value="Quick Order Store">
-                                </div>
-
-                                <div class="col-md-6">
-                                    <label class="form-label fw-semibold">Nomor Telepon</label>
-                                    <input type="text" class="form-control" value="081234567890">
-                                </div>
-
-                                <div class="col-12">
-                                    <label class="form-label fw-semibold">Alamat Toko</label>
-                                    <textarea class="form-control" rows="3">Jl. Raya Jepara, Jawa Tengah</textarea>
-                                </div>
-
-                                <div class="col-md-6">
-                                    <label class="form-label fw-semibold">Email Toko</label>
-                                    <input type="email" class="form-control" value="admin@quickorder.com">
-                                </div>
-
-                                <div class="col-md-6">
-                                    <label class="form-label fw-semibold">Deskripsi Toko</label>
-                                    <input type="text" class="form-control"
-                                        value="Belanja kebutuhan harian lebih mudah.">
-                                </div>
-
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- OPERASIONAL -->
-                <div class="tab-pane fade" id="operasional">
-                    <div class="card border-0 shadow-sm">
-                        <div class="card-header bg-white py-3">
-                            <h6 class="fw-bold mb-1">Jam Operasional</h6>
-                            <small class="text-muted">Atur jadwal layanan pengambilan pesanan.</small>
-                        </div>
-
-                        <div class="card-body">
-
-                            <div class="alert alert-info border-0">
-                                <i class="bi bi-info-circle me-2"></i>
-                                Pelanggan hanya dapat membuat pesanan ketika toko menerima pesanan.
-                            </div>
-
-                            <div class="d-flex justify-content-between align-items-center mb-4">
-                                <div>
-                                    <div class="fw-semibold">Status Toko</div>
-                                    <small class="text-muted">Aktifkan atau tutup layanan pemesanan.</small>
-                                </div>
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" checked
-                                        style="width:45px;height:23px;">
-                                </div>
-                            </div>
-
-                            <hr>
-
-                            <div class="row g-3 align-items-center mb-3">
-                                <div class="col-4 col-md-3 fw-semibold">Senin</div>
-                                <div class="col-8 col-md-2">
-                                    <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" checked>
-                                        <label class="form-check-label small">Buka</label>
-                                    </div>
-                                </div>
-                                <div class="col-6 col-md-3">
-                                    <input type="time" class="form-control" value="08:00">
-                                </div>
-                                <div class="col-6 col-md-3">
-                                    <input type="time" class="form-control" value="21:00">
-                                </div>
-                            </div>
-
-                            <div class="row g-3 align-items-center mb-3">
-                                <div class="col-4 col-md-3 fw-semibold">Selasa</div>
-                                <div class="col-8 col-md-2">
-                                    <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" checked>
-                                        <label class="form-check-label small">Buka</label>
-                                    </div>
-                                </div>
-                                <div class="col-6 col-md-3">
-                                    <input type="time" class="form-control" value="08:00">
-                                </div>
-                                <div class="col-6 col-md-3">
-                                    <input type="time" class="form-control" value="21:00">
-                                </div>
-                            </div>
-
-                            <div class="row g-3 align-items-center mb-3">
-                                <div class="col-4 col-md-3 fw-semibold">Rabu</div>
-                                <div class="col-8 col-md-2">
-                                    <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" checked>
-                                        <label class="form-check-label small">Buka</label>
-                                    </div>
-                                </div>
-                                <div class="col-6 col-md-3">
-                                    <input type="time" class="form-control" value="08:00">
-                                </div>
-                                <div class="col-6 col-md-3">
-                                    <input type="time" class="form-control" value="21:00">
-                                </div>
-                            </div>
-
-                            <div class="row g-3 align-items-center mb-3">
-                                <div class="col-4 col-md-3 fw-semibold">Kamis</div>
-                                <div class="col-8 col-md-2">
-                                    <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" checked>
-                                        <label class="form-check-label small">Buka</label>
-                                    </div>
-                                </div>
-                                <div class="col-6 col-md-3">
-                                    <input type="time" class="form-control" value="08:00">
-                                </div>
-                                <div class="col-6 col-md-3">
-                                    <input type="time" class="form-control" value="21:00">
-                                </div>
-                            </div>
-
-                            <div class="row g-3 align-items-center mb-3">
-                                <div class="col-4 col-md-3 fw-semibold">Jumat</div>
-                                <div class="col-8 col-md-2">
-                                    <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" checked>
-                                        <label class="form-check-label small">Buka</label>
-                                    </div>
-                                </div>
-                                <div class="col-6 col-md-3">
-                                    <input type="time" class="form-control" value="08:00">
-                                </div>
-                                <div class="col-6 col-md-3">
-                                    <input type="time" class="form-control" value="21:00">
-                                </div>
-                            </div>
-
-                            <div class="row g-3 align-items-center mb-3">
-                                <div class="col-4 col-md-3 fw-semibold">Sabtu</div>
-                                <div class="col-8 col-md-2">
-                                    <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" checked>
-                                        <label class="form-check-label small">Buka</label>
-                                    </div>
-                                </div>
-                                <div class="col-6 col-md-3">
-                                    <input type="time" class="form-control" value="08:00">
-                                </div>
-                                <div class="col-6 col-md-3">
-                                    <input type="time" class="form-control" value="21:00">
-                                </div>
-                            </div>
-
-                            <div class="row g-3 align-items-center">
-                                <div class="col-4 col-md-3 fw-semibold">Minggu</div>
-                                <div class="col-8 col-md-2">
-                                    <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox">
-                                        <label class="form-check-label small">Tutup</label>
-                                    </div>
-                                </div>
-                                <div class="col-6 col-md-3">
-                                    <input type="time" class="form-control" value="08:00" disabled>
-                                </div>
-                                <div class="col-6 col-md-3">
-                                    <input type="time" class="form-control" value="21:00" disabled>
-                                </div>
-                            </div>
-
-                            <hr>
-
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label class="form-label fw-semibold">Estimasi Persiapan Pesanan</label>
-                                    <div class="input-group">
-                                        <input type="number" class="form-control" value="15">
-                                        <span class="input-group-text">Menit</span>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label fw-semibold">Batas Pesanan Harian</label>
-                                    <input type="number" class="form-control" value="100">
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-
-                <!-- PEMBAYARAN -->
-                
-{{-- TAB PEMBAYARAN --}}
-<div class="tab-pane fade" id="pembayaran" role="tabpanel">
-
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-        <div>
-            <h6 class="fw-bold mb-1">Metode Pembayaran</h6>
-            <small class="text-muted">Kelola metode pembayaran yang tersedia untuk pelanggan.</small>
-        </div>
-
-        <button class="btn btn-danger btn-sm" data-bs-toggle="modal"
-            data-bs-target="#modalTambahPayment">
-            <i class="bi bi-plus-lg me-1"></i> Tambah Metode
-        </button>
     </div>
 
     {{-- ALERT --}}
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show">
+            <i class="bi bi-check-circle-fill me-2"></i>
             {{ session('success') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
@@ -312,679 +229,893 @@
     @endif
 
     @if($errors->any())
-        <div class="alert alert-danger">
-            <ul class="mb-0">
+        <div class="alert alert-danger alert-dismissible fade show">
+            <strong><i class="bi bi-exclamation-circle me-1"></i> Periksa kembali data:</strong>
+            <ul class="mb-0 mt-2">
                 @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
             </ul>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
 
-    {{-- PENCARIAN --}}
-    <form action="{{ route('payment-methods.index') }}" method="GET"
-        class="mb-3">
-        <div class="input-group">
-            <input type="text" name="search" class="form-control"
-                placeholder="Cari metode pembayaran..."
-                value="{{ $search ?? '' }}">
-            <button class="btn btn-outline-danger">
-                <i class="bi bi-search"></i> Cari
+    {{-- NAVIGATION --}}
+    <ul class="nav setting-tabs" id="settingTabs" role="tablist">
+
+        <li class="nav-item">
+            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-store" type="button">
+                <i class="bi bi-shop"></i> Informasi Toko
             </button>
-            <a href="{{ route('payment-methods.index') }}"
-                class="btn btn-outline-secondary">
-                Reset
-            </a>
-        </div>
-    </form>
+        </li>
 
-    {{-- TABEL --}}
-    <div class="table-responsive">
-        <table class="table table-hover align-middle">
-            <thead class="table-light">
-                <tr>
-                    <th>No</th>
-                    <th>Metode Pembayaran</th>
-                    <th>Kode</th>
-                    <th>Informasi Rekening</th>
-                    <th>Transaksi</th>
-                    <th>Status</th>
-                    <th>Urutan</th>
-                    <th>Aksi</th>
-                </tr>
-            </thead>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-operational" type="button">
+                <i class="bi bi-clock"></i> Operasional
+            </button>
+        </li>
 
-            <tbody>
-                @forelse($paymentMethods as $index => $payment)
-                    <tr>
-                        <td>{{ ($currentPage - 1) * $perPage + $index + 1 }}</td>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-payment" type="button">
+                <i class="bi bi-credit-card"></i> Pembayaran
+            </button>
+        </li>
 
-                        <td>
-                            <div class="fw-semibold">{{ $payment->name }}</div>
-                            <small class="text-muted">
-                                {{ $payment->bank_name ?: 'Metode pembayaran umum' }}
-                            </small>
-                        </td>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-order" type="button">
+                <i class="bi bi-receipt"></i> Pesanan
+            </button>
+        </li>
 
-                        <td>
-                            <span class="badge bg-light text-dark">
-                                {{ $payment->code }}
-                            </span>
-                        </td>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-account" type="button">
+                <i class="bi bi-person"></i> Akun Admin
+            </button>
+        </li>
 
-                        <td>
-                            @if($payment->account_number)
-                                <div>{{ $payment->account_name }}</div>
-                                <small class="text-muted">
-                                    {{ $payment->account_number }}
-                                </small>
-                            @else
-                                <span class="text-muted">-</span>
-                            @endif
-                        </td>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-preference" type="button">
+                <i class="bi bi-sliders"></i> Preferensi
+            </button>
+        </li>
 
-                        <td>{{ $payment->total_transaksi }}</td>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-logs" type="button">
+                <i class="bi bi-clock-history"></i> Log Aktivitas
+            </button>
+        </li>
 
-                        <td>
-                            @if($payment->is_active)
-                                <span class="badge bg-success-subtle text-success">Aktif</span>
-                            @else
-                                <span class="badge bg-secondary-subtle text-secondary">Nonaktif</span>
-                            @endif
-                        </td>
+    </ul>
 
-                        <td>{{ $payment->sort_order }}</td>
+    <div class="tab-content">
 
-                        <td>
-                            <div class="d-flex gap-1">
-                                <button type="button"
-                                    class="btn btn-sm btn-outline-primary btn-edit-payment"
-                                    data-id="{{ $payment->id }}"
-                                    data-code="{{ $payment->code }}"
-                                    data-name="{{ $payment->name }}"
-                                    data-bank="{{ $payment->bank_name }}"
-                                    data-account-name="{{ $payment->account_name }}"
-                                    data-account-number="{{ $payment->account_number }}"
-                                    data-active="{{ $payment->is_active }}"
-                                    data-order="{{ $payment->sort_order }}">
-                                    <i class="bi bi-pencil"></i>
-                                </button>
+        {{-- ================================================= --}}
+        {{-- INFORMASI TOKO --}}
+        {{-- ================================================= --}}
+        <div class="tab-pane fade show active" id="tab-store">
 
-                                <button type="button"
-                                    class="btn btn-sm btn-outline-danger btn-delete-payment"
-                                    data-id="{{ $payment->id }}"
-                                    data-name="{{ $payment->name }}"
-                                    data-total="{{ $payment->total_transaksi }}">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="8" class="text-center py-4 text-muted">
-                            Belum ada metode pembayaran.
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+            <div class="setting-card">
 
-    {{-- PAGINATION --}}
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
-        <small class="text-muted">
-            Menampilkan
-            {{ $total > 0 ? (($currentPage - 1) * $perPage) + 1 : 0 }}
-            – {{ min($currentPage * $perPage, $total) }}
-            dari {{ $total }} metode pembayaran
-        </small>
-
-        <nav>
-            <ul class="pagination pagination-sm mb-0">
-                <li class="page-item {{ $currentPage <= 1 ? 'disabled' : '' }}">
-                    <a class="page-link"
-                        href="{{ $currentPage > 1 ? request()->fullUrlWithQuery(['page' => $currentPage - 1]) : '#' }}">
-                        Previous
-                    </a>
-                </li>
-
-                @for($i = 1; $i <= $lastPage; $i++)
-                    <li class="page-item {{ $currentPage == $i ? 'active' : '' }}">
-                        <a class="page-link {{ $currentPage == $i ? 'bg-danger border-danger' : '' }}"
-                            href="{{ request()->fullUrlWithQuery(['page' => $i]) }}">
-                            {{ $i }}
-                        </a>
-                    </li>
-                @endfor
-
-                <li class="page-item {{ $currentPage >= $lastPage ? 'disabled' : '' }}">
-                    <a class="page-link"
-                        href="{{ $currentPage < $lastPage ? request()->fullUrlWithQuery(['page' => $currentPage + 1]) : '#' }}">
-                        Next
-                    </a>
-                </li>
-            </ul>
-        </nav>
-    </div>
-
-</div>
-
-
-                <!-- PENGATURAN PESANAN -->
-                <div class="tab-pane fade" id="pesanan">
-                    <div class="card border-0 shadow-sm">
-                        <div class="card-header bg-white py-3">
-                            <h6 class="fw-bold mb-1">Pengaturan Pesanan</h6>
-                            <small class="text-muted">Konfigurasi alur pemesanan pelanggan.</small>
-                        </div>
-
-                        <div class="card-body">
-
-                            <div class="mb-4">
-                                <label class="form-label fw-semibold">Format Kode Pesanan</label>
-                                <input type="text" class="form-control" value="ORD-{YYYY}-{NUMBER}">
-                                <small class="text-muted">Contoh hasil: ORD-2026-00001.</small>
-                            </div>
-
-                            <div class="mb-4">
-                                <label class="form-label fw-semibold">Masa Berlaku Kode Pengambilan</label>
-                                <div class="input-group">
-                                    <input type="number" class="form-control" value="24">
-                                    <span class="input-group-text">Jam</span>
-                                </div>
-                            </div>
-
-                            <div class="mb-4">
-                                <label class="form-label fw-semibold">Batas Waktu Pembayaran</label>
-                                <div class="input-group">
-                                    <input type="number" class="form-control" value="30">
-                                    <span class="input-group-text">Menit</span>
-                                </div>
-                            </div>
-
-                            <hr>
-
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <div>
-                                    <div class="fw-semibold">Izinkan Pesanan Tanpa Login</div>
-                                    <small class="text-muted">Pelanggan dapat memesan tanpa membuat akun.</small>
-                                </div>
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" checked>
-                                </div>
-                            </div>
-
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <div>
-                                    <div class="fw-semibold">Stok Otomatis Berkurang</div>
-                                    <small class="text-muted">Kurangi stok setelah pembayaran berhasil.</small>
-                                </div>
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" checked>
-                                </div>
-                            </div>
-
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <div>
-                                    <div class="fw-semibold">Notifikasi Pesanan Baru</div>
-                                    <small class="text-muted">Tampilkan pemberitahuan saat pesanan masuk.</small>
-                                </div>
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" checked>
-                                </div>
-                            </div>
-
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <div class="fw-semibold">Izinkan Pembatalan Pesanan</div>
-                                    <small class="text-muted">Admin dapat membatalkan pesanan yang belum dibayar.</small>
-                                </div>
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" checked>
-                                </div>
-                            </div>
-
-                        </div>
+                <div class="setting-section">
+                    <div class="setting-section-icon">
+                        <i class="bi bi-shop"></i>
+                    </div>
+                    <div>
+                        <h5>Informasi Toko</h5>
+                        <small>Informasi identitas dan kontak toko Anda.</small>
                     </div>
                 </div>
 
-                <!-- AKUN ADMIN -->
-                <div class="tab-pane fade" id="akun">
-                    <div class="card border-0 shadow-sm">
-                        <div class="card-header bg-white py-3">
-                            <h6 class="fw-bold mb-1">Akun Administrator</h6>
-                            <small class="text-muted">Kelola informasi login administrator.</small>
+                <form action="{{ route('pengaturan.store') }}" method="POST">
+                    @csrf
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+                            <label class="setting-label">Nama Toko *</label>
+                            <input type="text"
+                                name="store_name"
+                                class="form-control"
+                                value="{{ old('store_name', $settings['store_name'] ?? '') }}"
+                                placeholder="Contoh: Quick Order Store"
+                                required>
                         </div>
 
-                        <div class="card-body">
-
-                            <div class="d-flex align-items-center gap-3 mb-4">
-                                <div class="rounded-circle bg-danger bg-opacity-10 text-danger d-flex align-items-center justify-content-center"
-                                    style="width:65px;height:65px;">
-                                    <i class="bi bi-person-fill fs-2"></i>
-                                </div>
-                                <div>
-                                    <h6 class="fw-bold mb-1">Administrator</h6>
-                                    <small class="text-muted">admin@quickorder.com</small>
-                                </div>
-                            </div>
-
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label class="form-label fw-semibold">Nama Lengkap</label>
-                                    <input type="text" class="form-control" value="Administrator">
-                                </div>
-
-                                <div class="col-md-6">
-                                    <label class="form-label fw-semibold">Username</label>
-                                    <input type="text" class="form-control" value="admin">
-                                </div>
-
-                                <div class="col-12">
-                                    <label class="form-label fw-semibold">Email</label>
-                                    <input type="email" class="form-control" value="admin@quickorder.com">
-                                </div>
-                            </div>
-
-                            <hr class="my-4">
-
-                            <h6 class="fw-bold mb-3">Ubah Password</h6>
-
-                            <div class="row g-3">
-                                <div class="col-12">
-                                    <label class="form-label fw-semibold">Password Saat Ini</label>
-                                    <input type="password" class="form-control"
-                                        placeholder="Masukkan password saat ini">
-                                </div>
-
-                                <div class="col-md-6">
-                                    <label class="form-label fw-semibold">Password Baru</label>
-                                    <input type="password" class="form-control"
-                                        placeholder="Masukkan password baru">
-                                </div>
-
-                                <div class="col-md-6">
-                                    <label class="form-label fw-semibold">Konfirmasi Password</label>
-                                    <input type="password" class="form-control"
-                                        placeholder="Ulangi password baru">
-                                </div>
-                            </div>
-
+                        <div class="col-md-6 mb-3">
+                            <label class="setting-label">Nomor Telepon</label>
+                            <input type="text"
+                                name="store_phone"
+                                class="form-control"
+                                value="{{ old('store_phone', $settings['store_phone'] ?? '') }}"
+                                placeholder="08xxxxxxxxxx">
                         </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="setting-label">Email Toko</label>
+                            <input type="email"
+                                name="store_email"
+                                class="form-control"
+                                value="{{ old('store_email', $settings['store_email'] ?? '') }}"
+                                placeholder="email@tokomu.com">
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="setting-label">Alamat Toko</label>
+                            <input type="text"
+                                name="store_address"
+                                class="form-control"
+                                value="{{ old('store_address', $settings['store_address'] ?? '') }}"
+                                placeholder="Alamat lengkap toko">
+                        </div>
+
+                        <div class="col-12 mb-3">
+                            <label class="setting-label">Deskripsi Toko</label>
+                            <textarea name="store_description"
+                                class="form-control"
+                                rows="4"
+                                placeholder="Deskripsi singkat toko...">{{ old('store_description', $settings['store_description'] ?? '') }}</textarea>
+                        </div>
+
                     </div>
-                </div>
 
-                <!-- PREFERENSI APLIKASI -->
-                <div class="tab-pane fade" id="aplikasi">
-                    <div class="card border-0 shadow-sm">
-                        <div class="card-header bg-white py-3">
-                            <h6 class="fw-bold mb-1">Preferensi Aplikasi</h6>
-                            <small class="text-muted">Pengaturan tampilan dan sistem aplikasi.</small>
-                        </div>
-
-                        <div class="card-body">
-
-                            <div class="row g-3 mb-4">
-                                <div class="col-md-6">
-                                    <label class="form-label fw-semibold">Zona Waktu</label>
-                                    <select class="form-select">
-                                        <option>WIB (Asia/Jakarta)</option>
-                                        <option>WITA (Asia/Makassar)</option>
-                                        <option>WIT (Asia/Jayapura)</option>
-                                    </select>
-                                </div>
-
-                                <div class="col-md-6">
-                                    <label class="form-label fw-semibold">Format Mata Uang</label>
-                                    <select class="form-select">
-                                        <option>Rupiah (IDR)</option>
-                                    </select>
-                                </div>
-
-                                <div class="col-md-6">
-                                    <label class="form-label fw-semibold">Jumlah Data per Halaman</label>
-                                    <select class="form-select">
-                                        <option>10 Data</option>
-                                        <option selected>25 Data</option>
-                                        <option>50 Data</option>
-                                        <option>100 Data</option>
-                                    </select>
-                                </div>
-
-                                <div class="col-md-6">
-                                    <label class="form-label fw-semibold">Bahasa Aplikasi</label>
-                                    <select class="form-select">
-                                        <option>Bahasa Indonesia</option>
-                                        <option>English</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <hr>
-
-                            <h6 class="fw-bold mb-3">Informasi Sistem</h6>
-
-                            <div class="d-flex justify-content-between py-2 border-bottom">
-                                <span class="text-muted">Nama Aplikasi</span>
-                                <span class="fw-semibold">Quick Order</span>
-                            </div>
-
-                            <div class="d-flex justify-content-between py-2 border-bottom">
-                                <span class="text-muted">Versi Aplikasi</span>
-                                <span class="fw-semibold">1.0.0</span>
-                            </div>
-
-                            <div class="d-flex justify-content-between py-2">
-                                <span class="text-muted">Status Sistem</span>
-                                <span class="badge bg-success">Normal</span>
-                            </div>
-
-                            <hr>
-
-                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-                                <div>
-                                    <div class="fw-semibold text-danger">Reset Pengaturan</div>
-                                    <small class="text-muted">Kembalikan pengaturan ke nilai awal.</small>
-                                </div>
-                                <button class="btn btn-outline-danger" data-bs-toggle="modal"
-                                    data-bs-target="#resetSettingModal">
-                                    <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
-                                </button>
-                            </div>
-
-                        </div>
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-danger setting-save">
+                            <i class="bi bi-save me-1"></i> Simpan Informasi
+                        </button>
                     </div>
-                </div>
 
+                </form>
             </div>
         </div>
-    </div>
-</div>
 
-<!-- RESET MODAL -->
-<div class="modal fade" id="resetSettingModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow">
-            <div class="modal-body text-center p-4">
-                <div class="rounded-circle bg-danger bg-opacity-10 text-danger d-inline-flex p-3 mb-3">
-                    <i class="bi bi-exclamation-triangle fs-2"></i>
+
+        {{-- ================================================= --}}
+        {{-- OPERASIONAL --}}
+        {{-- ================================================= --}}
+        <div class="tab-pane fade" id="tab-operational">
+
+            <div class="setting-card">
+
+                <div class="setting-section">
+                    <div class="setting-section-icon">
+                        <i class="bi bi-clock"></i>
+                    </div>
+                    <div>
+                        <h5>Jam Operasional</h5>
+                        <small>Atur jadwal buka dan tutup toko setiap hari.</small>
+                    </div>
                 </div>
-                <h5 class="fw-bold">Reset Pengaturan?</h5>
-                <p class="text-muted mb-4">
-                    Pengaturan aplikasi akan dikembalikan ke nilai awal. Tindakan ini perlu dikonfirmasi.
-                </p>
-                <div class="d-flex justify-content-center gap-2">
-                    <button class="btn btn-light border" data-bs-dismiss="modal">Batal</button>
-                    <button class="btn btn-danger"
-                        onclick="alert('Reset pengaturan (demo).')">
-                        Ya, Reset
+
+                <form action="{{ route('pengaturan.operasional') }}" method="POST">
+                    @csrf
+
+                    <div class="table-responsive">
+                        <table class="table setting-table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Hari</th>
+                                    <th>Status</th>
+                                    <th>Jam Buka</th>
+                                    <th>Jam Tutup</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @foreach($dayNames as $day => $dayName)
+                                    @php
+                                        $hour = $hoursMap->get($day);
+                                    @endphp
+
+                                    <tr>
+                                        <td class="fw-semibold">{{ $dayName }}</td>
+
+                                        <td>
+                                            <div class="form-check form-switch">
+                                                <input type="checkbox"
+                                                    name="hours[{{ $day }}][is_open]"
+                                                    value="1"
+                                                    class="form-check-input"
+                                                    {{ $hour && $hour->is_open ? 'checked' : '' }}>
+                                                <label class="form-check-label small">Buka</label>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <input type="time"
+                                                name="hours[{{ $day }}][open_time]"
+                                                class="form-control form-control-sm"
+                                                value="{{ $hour->open_time ?? '08:00' }}">
+                                        </td>
+
+                                        <td>
+                                            <input type="time"
+                                                name="hours[{{ $day }}][close_time]"
+                                                class="form-control form-control-sm"
+                                                value="{{ $hour->close_time ?? '17:00' }}">
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-danger setting-save">
+                            <i class="bi bi-save me-1"></i> Simpan Operasional
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+
+        {{-- ================================================= --}}
+        {{-- PEMBAYARAN --}}
+        {{-- ================================================= --}}
+        <div class="tab-pane fade" id="tab-payment">
+
+            <div class="setting-card">
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+                    <div class="setting-section mb-0">
+                        <div class="setting-section-icon">
+                            <i class="bi bi-credit-card"></i>
+                        </div>
+                        <div>
+                            <h5>Metode Pembayaran</h5>
+                            <small>Kelola metode pembayaran yang tersedia.</small>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-danger btn-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#modalAddPayment">
+                        <i class="bi bi-plus-lg me-1"></i> Tambah Metode
                     </button>
                 </div>
+
+                <div class="table-responsive">
+                    <table class="table setting-table table-hover">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Metode Pembayaran</th>
+                                <th>Informasi</th>
+                                <th>Status</th>
+                                <th>Urutan</th>
+                                <th class="text-end">Aksi</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @forelse($paymentMethods ?? [] as $index => $method)
+                                <tr>
+                                    <td>{{ $index + 1 }}</td>
+
+                                    <td>
+                                        <div class="fw-semibold">{{ $method->name }}</div>
+                                        <small class="text-muted">{{ $method->code }}</small>
+                                    </td>
+
+                                    <td>
+                                        @if($method->bank_name)
+                                            <div>{{ $method->bank_name }}</div>
+                                            <small class="text-muted">
+                                                {{ $method->account_name }} -
+                                                {{ $method->account_number }}
+                                            </small>
+                                        @else
+                                            <span class="text-muted">Pembayaran langsung</span>
+                                        @endif
+                                    </td>
+
+                                    <td>
+                                        @if($method->is_active)
+                                            <span class="badge bg-success payment-status">Aktif</span>
+                                        @else
+                                            <span class="badge bg-secondary payment-status">Nonaktif</span>
+                                        @endif
+                                    </td>
+
+                                    <td>{{ $method->sort_order }}</td>
+
+                                    <td class="text-end">
+                                        <button class="btn btn-sm btn-outline-primary"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalEditPayment{{ $method->id }}">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+
+                                        <form action="{{ route('payment-methods.destroy', $method->id) }}"
+                                            method="POST"
+                                            class="d-inline"
+                                            onsubmit="return confirm('Hapus metode pembayaran ini?')">
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+
+                                {{-- MODAL EDIT --}}
+                                <div class="modal fade" id="modalEditPayment{{ $method->id }}" tabindex="-1">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+
+                                            <form action="{{ route('payment-methods.update', $method->id) }}"
+                                                method="POST">
+                                                @csrf
+                                                @method('PUT')
+
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">Edit Metode Pembayaran</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                </div>
+
+                                                <div class="modal-body">
+
+                                                    <div class="mb-3">
+                                                        <label class="setting-label">Kode Metode</label>
+                                                        <input type="text" name="code"
+                                                            class="form-control"
+                                                            value="{{ $method->code }}" required>
+                                                    </div>
+
+                                                    <div class="mb-3">
+                                                        <label class="setting-label">Nama Metode</label>
+                                                        <input type="text" name="name"
+                                                            class="form-control"
+                                                            value="{{ $method->name }}" required>
+                                                    </div>
+
+                                                    <div class="mb-3">
+                                                        <label class="setting-label">Nama Bank</label>
+                                                        <input type="text" name="bank_name"
+                                                            class="form-control"
+                                                            value="{{ $method->bank_name }}">
+                                                    </div>
+
+                                                    <div class="mb-3">
+                                                        <label class="setting-label">Nama Pemilik Rekening</label>
+                                                        <input type="text" name="account_name"
+                                                            class="form-control"
+                                                            value="{{ $method->account_name }}">
+                                                    </div>
+
+                                                    <div class="mb-3">
+                                                        <label class="setting-label">Nomor Rekening</label>
+                                                        <input type="text" name="account_number"
+                                                            class="form-control"
+                                                            value="{{ $method->account_number }}">
+                                                    </div>
+
+                                                    <div class="mb-3">
+                                                        <label class="setting-label">Urutan Tampilan</label>
+                                                        <input type="number" name="sort_order"
+                                                            class="form-control"
+                                                            value="{{ $method->sort_order }}" min="0">
+                                                    </div>
+
+                                                    <div class="form-check form-switch">
+                                                        <input type="checkbox" name="is_active"
+                                                            value="1" class="form-check-input"
+                                                            {{ $method->is_active ? 'checked' : '' }}>
+                                                        <label class="form-check-label">Metode Aktif</label>
+                                                    </div>
+
+                                                </div>
+
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                                                        Batal
+                                                    </button>
+                                                    <button type="submit" class="btn btn-danger">
+                                                        Simpan Perubahan
+                                                    </button>
+                                                </div>
+
+                                            </form>
+
+                                        </div>
+                                    </div>
+                                </div>
+
+                            @empty
+                                <tr>
+                                    <td colspan="6">
+                                        <div class="setting-empty">
+                                            <i class="bi bi-credit-card"></i>
+                                            Belum ada metode pembayaran.
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+
             </div>
         </div>
+
+
+        {{-- ================================================= --}}
+        {{-- PENGATURAN PESANAN --}}
+        {{-- ================================================= --}}
+        <div class="tab-pane fade" id="tab-order">
+
+            <div class="setting-card">
+
+                <div class="setting-section">
+                    <div class="setting-section-icon">
+                        <i class="bi bi-receipt"></i>
+                    </div>
+                    <div>
+                        <h5>Pengaturan Pesanan</h5>
+                        <small>Atur ketentuan pemesanan pelanggan.</small>
+                    </div>
+                </div>
+
+                <form action="{{ route('pengaturan.pesanan') }}" method="POST">
+                    @csrf
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+                            <label class="setting-label">Minimal Transaksi (Rp)</label>
+                            <input type="number"
+                                name="minimum_order"
+                                class="form-control"
+                                min="0"
+                                value="{{ old('minimum_order', $settings['minimum_order'] ?? 0) }}"
+                                required>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="setting-label">Batas Waktu Pengambilan</label>
+                            <div class="input-group">
+                                <input type="number"
+                                    name="pickup_expired_minutes"
+                                    class="form-control"
+                                    min="5"
+                                    max="1440"
+                                    value="{{ old('pickup_expired_minutes', $settings['pickup_expired_minutes'] ?? 60) }}"
+                                    required>
+                                <span class="input-group-text">Menit</span>
+                            </div>
+                            <small class="text-muted">Batas waktu sebelum kode pengambilan kedaluwarsa.</small>
+                        </div>
+
+                        <div class="col-12 mb-3">
+                            <div class="form-check form-switch">
+                                <input type="checkbox"
+                                    name="allow_order"
+                                    value="1"
+                                    class="form-check-input"
+                                    id="allowOrder"
+                                    {{ ($settings['allow_order'] ?? '1') == '1' ? 'checked' : '' }}>
+
+                                <label class="form-check-label fw-semibold" for="allowOrder">
+                                    Terima Pesanan Pelanggan
+                                </label>
+                            </div>
+                            <small class="text-muted">
+                                Nonaktifkan jika toko sementara tidak menerima pesanan.
+                            </small>
+                        </div>
+
+                        <div class="col-12 mb-3">
+                            <label class="setting-label">Instruksi Pesanan</label>
+                            <textarea name="order_instruction"
+                                class="form-control"
+                                rows="4"
+                                placeholder="Contoh: Silakan tunjukkan kode pesanan saat mengambil barang.">{{ old('order_instruction', $settings['order_instruction'] ?? '') }}</textarea>
+                        </div>
+
+                    </div>
+
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-danger setting-save">
+                            <i class="bi bi-save me-1"></i> Simpan Pengaturan
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+
+        {{-- ================================================= --}}
+        {{-- AKUN ADMIN --}}
+        {{-- ================================================= --}}
+        <div class="tab-pane fade" id="tab-account">
+
+            <div class="setting-card">
+
+                <div class="setting-section">
+                    <div class="setting-section-icon">
+                        <i class="bi bi-person"></i>
+                    </div>
+                    <div>
+                        <h5>Akun Administrator</h5>
+                        <small>Kelola informasi akun dan keamanan akses admin.</small>
+                    </div>
+                </div>
+
+                <form action="{{ route('pengaturan.akun') }}" method="POST">
+                    @csrf
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+                            <label class="setting-label">Nama Admin</label>
+                            <input type="text"
+                                name="name"
+                                class="form-control"
+                                value="{{ old('name', $admin->name ?? '') }}"
+                                required>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="setting-label">Email Admin</label>
+                            <input type="email"
+                                name="email"
+                                class="form-control"
+                                value="{{ old('email', $admin->email ?? '') }}"
+                                required>
+                        </div>
+
+                    </div>
+
+                    <hr class="my-4">
+
+                    <h6 class="fw-bold mb-3">
+                        <i class="bi bi-shield-lock me-2"></i>Ubah Password
+                    </h6>
+
+                    <div class="row">
+
+                        <div class="col-md-4 mb-3">
+                            <label class="setting-label">Password Saat Ini</label>
+                            <input type="password"
+                                name="current_password"
+                                class="form-control"
+                                autocomplete="current-password">
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label class="setting-label">Password Baru</label>
+                            <input type="password"
+                                name="new_password"
+                                class="form-control"
+                                autocomplete="new-password">
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label class="setting-label">Konfirmasi Password Baru</label>
+                            <input type="password"
+                                name="new_password_confirmation"
+                                class="form-control"
+                                autocomplete="new-password">
+                        </div>
+
+                    </div>
+
+                    <div class="alert alert-warning small">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Kosongkan bagian password jika tidak ingin mengubah password.
+                    </div>
+
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-danger setting-save">
+                            <i class="bi bi-save me-1"></i> Simpan Akun
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+
+        {{-- ================================================= --}}
+        {{-- PREFERENSI --}}
+        {{-- ================================================= --}}
+        <div class="tab-pane fade" id="tab-preference">
+
+            <div class="setting-card">
+
+                <div class="setting-section">
+                    <div class="setting-section-icon">
+                        <i class="bi bi-sliders"></i>
+                    </div>
+                    <div>
+                        <h5>Preferensi Aplikasi</h5>
+                        <small>Atur format dan perilaku aplikasi Quick Order.</small>
+                    </div>
+                </div>
+
+                <form action="{{ route('pengaturan.preferensi') }}" method="POST">
+                    @csrf
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+                            <label class="setting-label">Mata Uang</label>
+                            <select name="currency" class="form-select">
+                                <option value="IDR">Rupiah (IDR)</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="setting-label">Format Tanggal</label>
+                            <select name="date_format" class="form-select">
+                                <option value="d-m-Y"
+                                    {{ ($settings['date_format'] ?? 'd-m-Y') == 'd-m-Y' ? 'selected' : '' }}>
+                                    DD-MM-YYYY
+                                </option>
+
+                                <option value="Y-m-d"
+                                    {{ ($settings['date_format'] ?? '') == 'Y-m-d' ? 'selected' : '' }}>
+                                    YYYY-MM-DD
+                                </option>
+
+                                <option value="d/m/Y"
+                                    {{ ($settings['date_format'] ?? '') == 'd/m/Y' ? 'selected' : '' }}>
+                                    DD/MM/YYYY
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="setting-label">Tema Aplikasi</label>
+                            <select name="theme" class="form-select">
+                                <option value="light"
+                                    {{ ($settings['theme'] ?? 'light') == 'light' ? 'selected' : '' }}>
+                                    Light
+                                </option>
+
+                                <option value="dark"
+                                    {{ ($settings['theme'] ?? '') == 'dark' ? 'selected' : '' }}>
+                                    Dark
+                                </option>
+
+                                <option value="system"
+                                    {{ ($settings['theme'] ?? '') == 'system' ? 'selected' : '' }}>
+                                    Mengikuti Sistem
+                                </option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <hr>
+
+                    <h6 class="fw-bold mb-3">Notifikasi</h6>
+
+                    <div class="form-check form-switch mb-3">
+                        <input type="checkbox"
+                            name="notification_order"
+                            value="1"
+                            class="form-check-input"
+                            id="notificationOrder"
+                            {{ ($settings['notification_order'] ?? '1') == '1' ? 'checked' : '' }}>
+
+                        <label class="form-check-label" for="notificationOrder">
+                            Notifikasi pesanan baru
+                        </label>
+                    </div>
+
+                    <div class="form-check form-switch mb-4">
+                        <input type="checkbox"
+                            name="notification_stock"
+                            value="1"
+                            class="form-check-input"
+                            id="notificationStock"
+                            {{ ($settings['notification_stock'] ?? '1') == '1' ? 'checked' : '' }}>
+
+                        <label class="form-check-label" for="notificationStock">
+                            Notifikasi stok menipis
+                        </label>
+                    </div>
+
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-danger setting-save">
+                            <i class="bi bi-save me-1"></i> Simpan Preferensi
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+
+        {{-- ================================================= --}}
+        {{-- LOG AKTIVITAS --}}
+        {{-- ================================================= --}}
+        <div class="tab-pane fade" id="tab-logs">
+
+            <div class="setting-card">
+
+                <div class="setting-section">
+                    <div class="setting-section-icon">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                    <div>
+                        <h5>Log Aktivitas Admin</h5>
+                        <small>Catatan aktivitas yang dilakukan administrator.</small>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table setting-table table-hover">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Admin</th>
+                                <th>Aktivitas</th>
+                                <th>Modul</th>
+                                <th>Deskripsi</th>
+                                <th>IP Address</th>
+                                <th>Waktu</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @forelse($activityLogs ?? [] as $index => $log)
+                                <tr>
+                                    <td>{{ $index + 1 }}</td>
+
+                                    <td class="fw-semibold">
+                                        {{ $log->admin_name ?? 'Admin dihapus' }}
+                                    </td>
+
+                                    <td>
+                                        @if($log->action == 'create')
+                                            <span class="badge bg-success">Tambah</span>
+                                        @elseif($log->action == 'update')
+                                            <span class="badge bg-primary">Ubah</span>
+                                        @elseif($log->action == 'delete')
+                                            <span class="badge bg-danger">Hapus</span>
+                                        @else
+                                            <span class="badge bg-secondary">{{ ucfirst($log->action) }}</span>
+                                        @endif
+                                    </td>
+
+                                    <td>{{ $log->module ?? '-' }}</td>
+
+                                    <td>{{ $log->description ?? '-' }}</td>
+
+                                    <td>{{ $log->ip_address ?? '-' }}</td>
+
+                                    <td class="text-nowrap">
+                                        {{ \Carbon\Carbon::parse($log->created_at)->format('d-m-Y H:i') }}
+                                    </td>
+                                </tr>
+
+                            @empty
+                                <tr>
+                                    <td colspan="7">
+                                        <div class="setting-empty">
+                                            <i class="bi bi-clock-history"></i>
+                                            Belum ada aktivitas yang tercatat.
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="text-muted small">
+                    Menampilkan {{ count($activityLogs ?? []) }} dari
+                    {{ $totalActivityLogs ?? 0 }} aktivitas terbaru.
+                </div>
+
+            </div>
+        </div>
+
     </div>
 </div>
 
-<style>
-    #settingTabs .nav-link {
-        color: #495057;
-        border-radius: 8px;
-        padding: 12px 14px;
-        font-weight: 500;
-    }
 
-    #settingTabs .nav-link:hover {
-        background: #fff1ee;
-        color: #dc3545;
-    }
+{{-- ================================================= --}}
+{{-- MODAL TAMBAH METODE PEMBAYARAN --}}
+{{-- ================================================= --}}
+<div class="modal fade" id="modalAddPayment" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
 
-    #settingTabs .nav-link.active {
-        background: #dc3545;
-        color: #fff;
-    }
+            <form action="{{ route('payment-methods.store') }}" method="POST">
+                @csrf
 
-    .form-check-input:checked {
-        background-color: #dc3545;
-        border-color: #dc3545;
-    }
+                <div class="modal-header">
+                    <h5 class="modal-title">Tambah Metode Pembayaran</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
 
-    .form-control:focus,
-    .form-select:focus {
-        border-color: #dc3545;
-        box-shadow: 0 0 0 .2rem rgba(220, 53, 69, .12);
-    }
+                <div class="modal-body">
 
-    @media (max-width: 767px) {
-        #settingTabs {
-            display: grid !important;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
+                    <div class="mb-3">
+                        <label class="setting-label">Kode Metode</label>
+                        <input type="text"
+                            name="code"
+                            class="form-control"
+                            placeholder="Contoh: CASH"
+                            required>
+                    </div>
 
-        #settingTabs .nav-link {
-            font-size: 13px;
-            padding: 10px;
-        }
-    }
-</style>
+                    <div class="mb-3">
+                        <label class="setting-label">Nama Metode</label>
+                        <input type="text"
+                            name="name"
+                            class="form-control"
+                            placeholder="Contoh: Tunai"
+                            required>
+                    </div>
 
+                    <div class="mb-3">
+                        <label class="setting-label">Nama Bank</label>
+                        <input type="text"
+                            name="bank_name"
+                            class="form-control"
+                            placeholder="Opsional">
+                    </div>
 
-    <footer class="text-center text-muted small mt-4">
-        © 2026 QuickOrder. All Rights Reserved.
-    </footer>
+                    <div class="mb-3">
+                        <label class="setting-label">Nama Pemilik Rekening</label>
+                        <input type="text"
+                            name="account_name"
+                            class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="setting-label">Nomor Rekening</label>
+                        <input type="text"
+                            name="account_number"
+                            class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="setting-label">Urutan Tampilan</label>
+                        <input type="number"
+                            name="sort_order"
+                            class="form-control"
+                            value="0"
+                            min="0">
+                    </div>
+
+                    <div class="form-check form-switch">
+                        <input type="checkbox"
+                            name="is_active"
+                            value="1"
+                            class="form-check-input"
+                            id="newPaymentActive"
+                            checked>
+                        <label class="form-check-label" for="newPaymentActive">
+                            Aktifkan metode pembayaran
+                        </label>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                        Batal
+                    </button>
+
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-save me-1"></i> Simpan
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
 
 </main>
-
-{{-- MODAL TAMBAH --}}
-<div class="modal fade" id="modalTambahPayment" tabindex="-1">
-    <div class="modal-dialog">
-        <form action="{{ route('payment-methods.store') }}" method="POST">
-            @csrf
-
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title fw-bold">Tambah Metode Pembayaran</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label">Kode</label>
-                        <input type="text" name="code" class="form-control"
-                            placeholder="Contoh: CASH, QRIS, BCA" required>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Nama Metode</label>
-                        <input type="text" name="name" class="form-control"
-                            placeholder="Contoh: Tunai, QRIS, Transfer Bank" required>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Nama Bank</label>
-                        <input type="text" name="bank_name" class="form-control"
-                            placeholder="Contoh: BCA">
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Nama Pemilik Rekening</label>
-                        <input type="text" name="account_name" class="form-control">
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Nomor Rekening</label>
-                        <input type="text" name="account_number" class="form-control">
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Urutan Tampilan</label>
-                        <input type="number" name="sort_order" class="form-control"
-                            value="0" min="0" required>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Status</label>
-                        <select name="is_active" class="form-select" required>
-                            <option value="1" selected>Aktif</option>
-                            <option value="0">Nonaktif</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-danger">Simpan</button>
-                </div>
-            </div>
-        </form>
-    </div>
-</div>
-
-{{-- MODAL EDIT --}}
-<div class="modal fade" id="modalEditPayment" tabindex="-1">
-    <div class="modal-dialog">
-        <form id="formEditPayment" method="POST">
-            @csrf
-            @method('PUT')
-
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title fw-bold">Edit Metode Pembayaran</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label">Kode</label>
-                        <input type="text" name="code" id="payment_code"
-                            class="form-control" required>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Nama Metode</label>
-                        <input type="text" name="name" id="payment_name"
-                            class="form-control" required>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Nama Bank</label>
-                        <input type="text" name="bank_name" id="payment_bank"
-                            class="form-control">
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Nama Pemilik Rekening</label>
-                        <input type="text" name="account_name" id="payment_account_name"
-                            class="form-control">
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Nomor Rekening</label>
-                        <input type="text" name="account_number" id="payment_account_number"
-                            class="form-control">
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Urutan Tampilan</label>
-                        <input type="number" name="sort_order" id="payment_order"
-                            class="form-control" min="0" required>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Status</label>
-                        <select name="is_active" id="payment_active"
-                            class="form-select" required>
-                            <option value="1">Aktif</option>
-                            <option value="0">Nonaktif</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-danger">Simpan Perubahan</button>
-                </div>
-            </div>
-        </form>
-    </div>
-</div>
-
-{{-- MODAL HAPUS --}}
-<div class="modal fade" id="modalHapusPayment" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-        <form id="formHapusPayment" method="POST">
-            @csrf
-            @method('DELETE')
-
-            <div class="modal-content">
-                <div class="modal-body text-center p-4">
-                    <i class="bi bi-exclamation-circle text-danger display-4"></i>
-                    <h5 class="fw-bold mt-3">Hapus Metode Pembayaran?</h5>
-                    <p class="text-muted mb-0" id="hapusPaymentText"></p>
-                </div>
-
-                <div class="modal-footer justify-content-center">
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" id="btnHapusPayment" class="btn btn-danger">
-                        Ya, Hapus
-                    </button>
-                </div>
-            </div>
-        </form>
-    </div>
-</div>
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-
-    // EDIT
-    document.querySelectorAll('.btn-edit-payment').forEach(function (button) {
-        button.addEventListener('click', function () {
-            const data = this.dataset;
-
-            document.getElementById('payment_code').value = data.code;
-            document.getElementById('payment_name').value = data.name;
-            document.getElementById('payment_bank').value = data.bank || '';
-            document.getElementById('payment_account_name').value =
-                data.accountName || '';
-            document.getElementById('payment_account_number').value =
-                data.accountNumber || '';
-            document.getElementById('payment_order').value = data.order;
-            document.getElementById('payment_active').value = data.active;
-
-            document.getElementById('formEditPayment').action =
-                "{{ url('metode-pembayaran') }}/" + data.id;
-
-            new bootstrap.Modal(
-                document.getElementById('modalEditPayment')
-            ).show();
-        });
-    });
-
-    // HAPUS
-    document.querySelectorAll('.btn-delete-payment').forEach(function (button) {
-        button.addEventListener('click', function () {
-            const data = this.dataset;
-            const total = parseInt(data.total || 0);
-
-            document.getElementById('hapusPaymentText').innerText =
-                total > 0
-                    ? data.name + ' sudah digunakan pada ' + total +
-                      ' transaksi. Metode ini tidak dapat dihapus, silakan nonaktifkan.'
-                    : 'Apakah Anda yakin ingin menghapus ' + data.name + '?';
-
-            document.getElementById('btnHapusPayment').disabled = total > 0;
-
-            document.getElementById('formHapusPayment').action =
-                "{{ url('metode-pembayaran') }}/" + data.id;
-
-            new bootstrap.Modal(
-                document.getElementById('modalHapusPayment')
-            ).show();
-        });
-    });
-
-});
-</script>
-
-   @endsection
+@endsection

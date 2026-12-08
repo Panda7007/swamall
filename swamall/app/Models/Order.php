@@ -26,6 +26,7 @@ class Order
                 OR o.pickup_code LIKE ?
                 OR o.customer_name LIKE ?
                 OR o.customer_phone LIKE ?
+                
             )
             AND (? = '' OR o.order_status = ?)
             ORDER BY o.created_at DESC
