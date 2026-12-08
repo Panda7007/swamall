@@ -7,6 +7,7 @@ use App\Http\Controllers\PaymentMethodController;
 use App\Http\Controllers\StockMovementController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\SaleController;
+use App\Http\Controllers\TransactionHistoryController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -123,6 +124,14 @@ Route::get('/penjualan/{id}/detail', [SaleController::class, 'detail'])
 
 Route::get('/penjualan/export', [SaleController::class, 'export'])
     ->name('penjualan.export');
+
+
+    // Riwayat Transaksi
+Route::get('/riwayat-transaksi', [TransactionHistoryController::class, 'index'])
+    ->name('riwayat-transaksi.index');
+
+Route::get('/riwayat-transaksi/{id}/detail', [TransactionHistoryController::class, 'detail'])
+    ->name('riwayat-transaksi.detail');
 
 
 Route::middleware('auth')->group(function () {

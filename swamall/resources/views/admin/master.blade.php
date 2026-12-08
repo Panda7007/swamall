@@ -250,10 +250,10 @@
         </a>
 
         {{-- Riwayat Transaksi --}}
-        <a href="{{ route('penjualan.index') }}"
-           class="nav-link {{ request()->routeIs('penjualan.*') ? 'active' : '' }}">
-            <i class="bi bi-file-earmark-text"></i> Riwayat Transaksi
-        </a>
+        <a href="{{ route('riwayat-transaksi.index') }}"
+   class="nav-link {{ request()->routeIs('riwayat-transaksi.*') ? 'active' : '' }}">
+    <i class="bi bi-file-earmark-text"></i> Riwayat Transaksi
+</a>
 
         <div class="sidebar-label">Pengaturan</div>
 
