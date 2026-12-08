@@ -199,7 +199,6 @@
 </head>
 
 <body>
-
 <!-- SIDEBAR -->
 <aside class="sidebar" id="sidebar">
     <div class="brand">
@@ -210,37 +209,68 @@
     <div class="sidebar-label">Menu Utama</div>
 
     <nav class="nav flex-column">
-        <a href="#" class="nav-link active">
+
+        {{-- Dashboard --}}
+        <a href="{{ route('dashboard') }}"
+           class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
             <i class="bi bi-grid"></i> Dashboard
         </a>
-        <a href="#" class="nav-link">
+
+        {{-- Pesanan --}}
+        <a href="{{ route('pesanan.index') }}"
+           class="nav-link {{ request()->routeIs('pesanan.*') ? 'active' : '' }}">
             <i class="bi bi-receipt"></i> Pesanan
             <span class="badge bg-danger ms-auto">5</span>
         </a>
-        <a href="#" class="nav-link">
+
+        {{-- Produk --}}
+        <a href="{{ route('produk.index') }}"
+           class="nav-link {{ request()->routeIs('produk.*') ? 'active' : '' }}">
             <i class="bi bi-box-seam"></i> Produk
         </a>
-        <a href="#" class="nav-link">
+
+        {{-- Kategori --}}
+        <a href="{{ route('categories.index') }}"
+           class="nav-link {{ request()->routeIs('categories.*') ? 'active' : '' }}">
             <i class="bi bi-tags"></i> Kategori
+        </a>
+
+        {{-- Manajemen Stok --}}
+        <a href="{{ route('stok.index') }}"
+           class="nav-link {{ request()->routeIs('stok.*') ? 'active' : '' }}">
+            <i class="bi bi-boxes"></i> Manajemen Stok
         </a>
 
         <div class="sidebar-label">Laporan</div>
 
-        <a href="#" class="nav-link">
+        {{-- Penjualan --}}
+        <a href="{{ route('penjualan.index') }}"
+           class="nav-link {{ request()->routeIs('penjualan.*') ? 'active' : '' }}">
             <i class="bi bi-bar-chart"></i> Penjualan
         </a>
-        <a href="#" class="nav-link">
+
+        {{-- Riwayat Transaksi --}}
+        <a href="{{ route('penjualan.index') }}"
+           class="nav-link {{ request()->routeIs('penjualan.*') ? 'active' : '' }}">
             <i class="bi bi-file-earmark-text"></i> Riwayat Transaksi
         </a>
 
         <div class="sidebar-label">Pengaturan</div>
 
-        <a href="#" class="nav-link">
+        {{-- Pengaturan --}}
+        <a href="{{ route('pengaturan') }}"
+           class="nav-link {{ request()->routeIs('pengaturan') || request()->routeIs('payment-methods.*') ? 'active' : '' }}">
             <i class="bi bi-gear"></i> Pengaturan
         </a>
-        <a href="#" class="nav-link">
-            <i class="bi bi-box-arrow-left"></i> Logout
-        </a>
+
+        {{-- Logout --}}
+        <form action="{{ route('logout') }}" method="POST">
+            @csrf
+            <button type="submit" class="nav-link w-100 text-start border-0">
+                <i class="bi bi-box-arrow-left"></i> Logout
+            </button>
+        </form>
+
     </nav>
 </aside>
 

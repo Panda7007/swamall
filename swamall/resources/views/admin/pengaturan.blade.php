@@ -280,88 +280,196 @@
                 </div>
 
                 <!-- PEMBAYARAN -->
-                <div class="tab-pane fade" id="pembayaran">
-                    <div class="card border-0 shadow-sm">
-                        <div class="card-header bg-white py-3">
-                            <h6 class="fw-bold mb-1">Metode Pembayaran</h6>
-                            <small class="text-muted">Atur metode pembayaran yang tersedia.</small>
-                        </div>
+                
+{{-- TAB PEMBAYARAN --}}
+<div class="tab-pane fade" id="pembayaran" role="tabpanel">
 
-                        <div class="card-body">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+            <h6 class="fw-bold mb-1">Metode Pembayaran</h6>
+            <small class="text-muted">Kelola metode pembayaran yang tersedia untuk pelanggan.</small>
+        </div>
 
-                            <div class="d-flex justify-content-between align-items-center p-3 border rounded-3 mb-3">
-                                <div class="d-flex align-items-center gap-3">
-                                    <div class="rounded-3 bg-success bg-opacity-10 text-success p-3">
-                                        <i class="bi bi-cash-stack fs-4"></i>
-                                    </div>
-                                    <div>
-                                        <div class="fw-semibold">Tunai / Cash</div>
-                                        <small class="text-muted">Pembayaran langsung saat pengambilan.</small>
-                                    </div>
-                                </div>
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" checked>
-                                </div>
+        <button class="btn btn-danger btn-sm" data-bs-toggle="modal"
+            data-bs-target="#modalTambahPayment">
+            <i class="bi bi-plus-lg me-1"></i> Tambah Metode
+        </button>
+    </div>
+
+    {{-- ALERT --}}
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show">
+            {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
+    @if(session('error'))
+        <div class="alert alert-danger alert-dismissible fade show">
+            {{ session('error') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
+    @if($errors->any())
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    {{-- PENCARIAN --}}
+    <form action="{{ route('payment-methods.index') }}" method="GET"
+        class="mb-3">
+        <div class="input-group">
+            <input type="text" name="search" class="form-control"
+                placeholder="Cari metode pembayaran..."
+                value="{{ $search ?? '' }}">
+            <button class="btn btn-outline-danger">
+                <i class="bi bi-search"></i> Cari
+            </button>
+            <a href="{{ route('payment-methods.index') }}"
+                class="btn btn-outline-secondary">
+                Reset
+            </a>
+        </div>
+    </form>
+
+    {{-- TABEL --}}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>No</th>
+                    <th>Metode Pembayaran</th>
+                    <th>Kode</th>
+                    <th>Informasi Rekening</th>
+                    <th>Transaksi</th>
+                    <th>Status</th>
+                    <th>Urutan</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @forelse($paymentMethods as $index => $payment)
+                    <tr>
+                        <td>{{ ($currentPage - 1) * $perPage + $index + 1 }}</td>
+
+                        <td>
+                            <div class="fw-semibold">{{ $payment->name }}</div>
+                            <small class="text-muted">
+                                {{ $payment->bank_name ?: 'Metode pembayaran umum' }}
+                            </small>
+                        </td>
+
+                        <td>
+                            <span class="badge bg-light text-dark">
+                                {{ $payment->code }}
+                            </span>
+                        </td>
+
+                        <td>
+                            @if($payment->account_number)
+                                <div>{{ $payment->account_name }}</div>
+                                <small class="text-muted">
+                                    {{ $payment->account_number }}
+                                </small>
+                            @else
+                                <span class="text-muted">-</span>
+                            @endif
+                        </td>
+
+                        <td>{{ $payment->total_transaksi }}</td>
+
+                        <td>
+                            @if($payment->is_active)
+                                <span class="badge bg-success-subtle text-success">Aktif</span>
+                            @else
+                                <span class="badge bg-secondary-subtle text-secondary">Nonaktif</span>
+                            @endif
+                        </td>
+
+                        <td>{{ $payment->sort_order }}</td>
+
+                        <td>
+                            <div class="d-flex gap-1">
+                                <button type="button"
+                                    class="btn btn-sm btn-outline-primary btn-edit-payment"
+                                    data-id="{{ $payment->id }}"
+                                    data-code="{{ $payment->code }}"
+                                    data-name="{{ $payment->name }}"
+                                    data-bank="{{ $payment->bank_name }}"
+                                    data-account-name="{{ $payment->account_name }}"
+                                    data-account-number="{{ $payment->account_number }}"
+                                    data-active="{{ $payment->is_active }}"
+                                    data-order="{{ $payment->sort_order }}">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+
+                                <button type="button"
+                                    class="btn btn-sm btn-outline-danger btn-delete-payment"
+                                    data-id="{{ $payment->id }}"
+                                    data-name="{{ $payment->name }}"
+                                    data-total="{{ $payment->total_transaksi }}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
                             </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">
+                            Belum ada metode pembayaran.
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 
-                            <div class="d-flex justify-content-between align-items-center p-3 border rounded-3 mb-3">
-                                <div class="d-flex align-items-center gap-3">
-                                    <div class="rounded-3 bg-primary bg-opacity-10 text-primary p-3">
-                                        <i class="bi bi-qr-code fs-4"></i>
-                                    </div>
-                                    <div>
-                                        <div class="fw-semibold">QRIS</div>
-                                        <small class="text-muted">Pembayaran menggunakan kode QR.</small>
-                                    </div>
-                                </div>
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox">
-                                </div>
-                            </div>
+    {{-- PAGINATION --}}
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
+        <small class="text-muted">
+            Menampilkan
+            {{ $total > 0 ? (($currentPage - 1) * $perPage) + 1 : 0 }}
+            – {{ min($currentPage * $perPage, $total) }}
+            dari {{ $total }} metode pembayaran
+        </small>
 
-                            <div class="d-flex justify-content-between align-items-center p-3 border rounded-3 mb-3">
-                                <div class="d-flex align-items-center gap-3">
-                                    <div class="rounded-3 bg-info bg-opacity-10 text-info p-3">
-                                        <i class="bi bi-bank fs-4"></i>
-                                    </div>
-                                    <div>
-                                        <div class="fw-semibold">Transfer Bank</div>
-                                        <small class="text-muted">Pembayaran melalui rekening toko.</small>
-                                    </div>
-                                </div>
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox">
-                                </div>
-                            </div>
+        <nav>
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item {{ $currentPage <= 1 ? 'disabled' : '' }}">
+                    <a class="page-link"
+                        href="{{ $currentPage > 1 ? request()->fullUrlWithQuery(['page' => $currentPage - 1]) : '#' }}">
+                        Previous
+                    </a>
+                </li>
 
-                            <hr>
+                @for($i = 1; $i <= $lastPage; $i++)
+                    <li class="page-item {{ $currentPage == $i ? 'active' : '' }}">
+                        <a class="page-link {{ $currentPage == $i ? 'bg-danger border-danger' : '' }}"
+                            href="{{ request()->fullUrlWithQuery(['page' => $i]) }}">
+                            {{ $i }}
+                        </a>
+                    </li>
+                @endfor
 
-                            <h6 class="fw-bold mb-3">Informasi Rekening</h6>
+                <li class="page-item {{ $currentPage >= $lastPage ? 'disabled' : '' }}">
+                    <a class="page-link"
+                        href="{{ $currentPage < $lastPage ? request()->fullUrlWithQuery(['page' => $currentPage + 1]) : '#' }}">
+                        Next
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
 
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label class="form-label fw-semibold">Nama Bank</label>
-                                    <select class="form-select">
-                                        <option>BCA</option>
-                                        <option>BRI</option>
-                                        <option>BNI</option>
-                                        <option>Mandiri</option>
-                                        <option>BSI</option>
-                                    </select>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label fw-semibold">Nomor Rekening</label>
-                                    <input type="text" class="form-control" placeholder="Masukkan nomor rekening">
-                                </div>
-                                <div class="col-12">
-                                    <label class="form-label fw-semibold">Atas Nama</label>
-                                    <input type="text" class="form-control" placeholder="Nama pemilik rekening">
-                                </div>
-                            </div>
+</div>
 
-                        </div>
-                    </div>
-                </div>
 
                 <!-- PENGATURAN PESANAN -->
                 <div class="tab-pane fade" id="pesanan">
@@ -666,4 +774,217 @@
     </footer>
 
 </main>
+
+{{-- MODAL TAMBAH --}}
+<div class="modal fade" id="modalTambahPayment" tabindex="-1">
+    <div class="modal-dialog">
+        <form action="{{ route('payment-methods.store') }}" method="POST">
+            @csrf
+
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Tambah Metode Pembayaran</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Kode</label>
+                        <input type="text" name="code" class="form-control"
+                            placeholder="Contoh: CASH, QRIS, BCA" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Nama Metode</label>
+                        <input type="text" name="name" class="form-control"
+                            placeholder="Contoh: Tunai, QRIS, Transfer Bank" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Nama Bank</label>
+                        <input type="text" name="bank_name" class="form-control"
+                            placeholder="Contoh: BCA">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Nama Pemilik Rekening</label>
+                        <input type="text" name="account_name" class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Nomor Rekening</label>
+                        <input type="text" name="account_number" class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Urutan Tampilan</label>
+                        <input type="number" name="sort_order" class="form-control"
+                            value="0" min="0" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Status</label>
+                        <select name="is_active" class="form-select" required>
+                            <option value="1" selected>Aktif</option>
+                            <option value="0">Nonaktif</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-danger">Simpan</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{-- MODAL EDIT --}}
+<div class="modal fade" id="modalEditPayment" tabindex="-1">
+    <div class="modal-dialog">
+        <form id="formEditPayment" method="POST">
+            @csrf
+            @method('PUT')
+
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Edit Metode Pembayaran</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Kode</label>
+                        <input type="text" name="code" id="payment_code"
+                            class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Nama Metode</label>
+                        <input type="text" name="name" id="payment_name"
+                            class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Nama Bank</label>
+                        <input type="text" name="bank_name" id="payment_bank"
+                            class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Nama Pemilik Rekening</label>
+                        <input type="text" name="account_name" id="payment_account_name"
+                            class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Nomor Rekening</label>
+                        <input type="text" name="account_number" id="payment_account_number"
+                            class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Urutan Tampilan</label>
+                        <input type="number" name="sort_order" id="payment_order"
+                            class="form-control" min="0" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Status</label>
+                        <select name="is_active" id="payment_active"
+                            class="form-select" required>
+                            <option value="1">Aktif</option>
+                            <option value="0">Nonaktif</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-danger">Simpan Perubahan</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{-- MODAL HAPUS --}}
+<div class="modal fade" id="modalHapusPayment" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <form id="formHapusPayment" method="POST">
+            @csrf
+            @method('DELETE')
+
+            <div class="modal-content">
+                <div class="modal-body text-center p-4">
+                    <i class="bi bi-exclamation-circle text-danger display-4"></i>
+                    <h5 class="fw-bold mt-3">Hapus Metode Pembayaran?</h5>
+                    <p class="text-muted mb-0" id="hapusPaymentText"></p>
+                </div>
+
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" id="btnHapusPayment" class="btn btn-danger">
+                        Ya, Hapus
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    // EDIT
+    document.querySelectorAll('.btn-edit-payment').forEach(function (button) {
+        button.addEventListener('click', function () {
+            const data = this.dataset;
+
+            document.getElementById('payment_code').value = data.code;
+            document.getElementById('payment_name').value = data.name;
+            document.getElementById('payment_bank').value = data.bank || '';
+            document.getElementById('payment_account_name').value =
+                data.accountName || '';
+            document.getElementById('payment_account_number').value =
+                data.accountNumber || '';
+            document.getElementById('payment_order').value = data.order;
+            document.getElementById('payment_active').value = data.active;
+
+            document.getElementById('formEditPayment').action =
+                "{{ url('metode-pembayaran') }}/" + data.id;
+
+            new bootstrap.Modal(
+                document.getElementById('modalEditPayment')
+            ).show();
+        });
+    });
+
+    // HAPUS
+    document.querySelectorAll('.btn-delete-payment').forEach(function (button) {
+        button.addEventListener('click', function () {
+            const data = this.dataset;
+            const total = parseInt(data.total || 0);
+
+            document.getElementById('hapusPaymentText').innerText =
+                total > 0
+                    ? data.name + ' sudah digunakan pada ' + total +
+                      ' transaksi. Metode ini tidak dapat dihapus, silakan nonaktifkan.'
+                    : 'Apakah Anda yakin ingin menghapus ' + data.name + '?';
+
+            document.getElementById('btnHapusPayment').disabled = total > 0;
+
+            document.getElementById('formHapusPayment').action =
+                "{{ url('metode-pembayaran') }}/" + data.id;
+
+            new bootstrap.Modal(
+                document.getElementById('modalHapusPayment')
+            ).show();
+        });
+    });
+
+});
+</script>
+
    @endsection
